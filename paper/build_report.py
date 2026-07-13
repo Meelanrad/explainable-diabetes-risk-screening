@@ -439,7 +439,7 @@ add_heading(doc, "7. Conclusion", 1)
 add_paragraph(doc, "This project implemented and tested a complete model-based pipeline for classifying reported diabetes status from 21 CDC/BRFSS lifestyle and health indicators. On an untouched 12,000-record test set, logistic regression achieved ROC-AUC 0.825 and outperformed tuned KNN’s 0.760. The default threshold produced high accuracy but unacceptable recall. A training-only screening threshold of 0.15 increased recall to 0.743 and F1 to 0.448 while retaining specificity of 0.745. Logistic regression was selected because it offered the strongest balance of ranking, screening sensitivity, interpretability and prediction speed.")
 add_paragraph(doc, "The model’s answer is solid but deliberately narrow: it identifies a cross-sectional pattern associated with the dataset’s reported status. It does not show that respondents later developed diabetes, it does not diagnose current disease and it cannot establish causation. The reproducible code, saved model, genuine charts and working interface demonstrate the course concepts while preserving those medical limitations.")
 add_callout(doc, "Connection to the author’s published research", "The present report establishes a course-aligned, interpretable baseline on a different dataset. Prior work by the author and collaborators investigated diabetes prediction using multilayer perceptrons and particle-swarm-based hybrid optimisation on the 768-record Pima dataset.{{13}} The publication is related research, not reused implementation evidence; together, the works show progression from transparent baselines to specialised optimisation methods.", fill=PALE_BLUE, accent=NAVY)
-add_paragraph(doc, "Repository: https://github.com/wtftwtft/explainable-diabetes-risk-screening", align=WD_ALIGN_PARAGRAPH.CENTER, first_indent=False, space_after=0)
+add_paragraph(doc, "Repository: https://github.com/Meelanrad/explainable-diabetes-risk-screening", align=WD_ALIGN_PARAGRAPH.CENTER, first_indent=False, space_after=0)
 
 # REFERENCES — excluded from 10-page main limit
 page_break(doc)
@@ -508,7 +508,7 @@ add_table(doc, ["Variable", "Coding", "Meaning"], dictionary_rows, widths=[2.0, 
 
 page_break(doc)
 add_heading(doc, "Appendix C. Reproducibility and submission evidence", 1)
-add_paragraph(doc, "Repository: https://github.com/wtftwtft/explainable-diabetes-risk-screening", first_indent=False)
+add_paragraph(doc, "Repository: https://github.com/Meelanrad/explainable-diabetes-risk-screening", first_indent=False)
 add_figure(doc, FIGURES / "streamlit_interface.png", "Figure C1. Working Streamlit interface loaded from the saved model artefact.", 7.0)
 
 page_break(doc)
