@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this educational project, please cite it as below."
+title: "Explainable Diabetes Risk Screening from Lifestyle and Health Indicators"
+type: software
+authors:
+  - family-names: "Babak Rad"
+    given-names: "Mehrdad"
+year: 2026
+license: MIT
+

@@ -1,0 +1,92 @@
+{
+  "selected_model": "LogisticRegression",
+  "decision_threshold": 0.15,
+  "feature_order": [
+    "HighBP",
+    "HighChol",
+    "CholCheck",
+    "BMI",
+    "Smoker",
+    "Stroke",
+    "HeartDiseaseorAttack",
+    "PhysActivity",
+    "Fruits",
+    "Veggies",
+    "HvyAlcoholConsump",
+    "AnyHealthcare",
+    "NoDocbcCost",
+    "GenHlth",
+    "MentHlth",
+    "PhysHlth",
+    "DiffWalk",
+    "Sex",
+    "Age",
+    "Education",
+    "Income"
+  ],
+  "random_seed": 42,
+  "full_dataset_rows": 253680,
+  "analysis_sample_rows": 60000,
+  "train_rows": 48000,
+  "test_rows": 12000,
+  "positive_rate_analysis_sample": 0.13933333333333334,
+  "selection_reason": "Course-aligned, interpretable baseline with a training-only threshold selected to prioritize recall.",
+  "best_knn_parameters": {
+    "model__n_neighbors": 11,
+    "model__weights": "distance"
+  },
+  "logistic_cv_mean": {
+    "test_accuracy": 0.8615,
+    "test_precision": 0.512244095176584,
+    "test_recall": 0.1451858286572911,
+    "test_f1": 0.22606317254181246,
+    "test_roc_auc": 0.8216322099346567
+  },
+  "test_results": [
+    {
+      "model": "Logistic (0.50)",
+      "threshold": 0.5,
+      "accuracy": 0.86575,
+      "precision": 0.5685393258426966,
+      "recall": 0.1513157894736842,
+      "specificity": 0.981409759876065,
+      "f1": 0.23901747756258857,
+      "roc_auc": 0.8253121768667142,
+      "tn": 10136,
+      "fp": 192,
+      "fn": 1419,
+      "tp": 253,
+      "prediction_seconds": 0.0026693339459598064
+    },
+    {
+      "model": "Logistic (0.15)",
+      "threshold": 0.15,
+      "accuracy": 0.7448333333333333,
+      "precision": 0.3206914344685243,
+      "recall": 0.743421052631579,
+      "specificity": 0.7450619674670798,
+      "f1": 0.4480894015861572,
+      "roc_auc": 0.8253121768667142,
+      "tn": 7695,
+      "fp": 2633,
+      "fn": 429,
+      "tp": 1243,
+      "prediction_seconds": 0.0026693339459598064
+    },
+    {
+      "model": "KNN (K=11)",
+      "threshold": 0.5,
+      "accuracy": 0.8538333333333333,
+      "precision": 0.4288194444444444,
+      "recall": 0.14772727272727273,
+      "specificity": 0.968144848954299,
+      "f1": 0.2197508896797153,
+      "roc_auc": 0.7600832062419622,
+      "tn": 9999,
+      "fp": 329,
+      "fn": 1425,
+      "tp": 247,
+      "prediction_seconds": 0.2965839580865577
+    }
+  ]
+}

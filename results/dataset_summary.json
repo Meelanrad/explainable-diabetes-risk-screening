@@ -1,0 +1,9 @@
+{
+  "full_rows": 253680,
+  "columns": 22,
+  "predictors": 21,
+  "missing_values": 0,
+  "duplicate_rows": 24206,
+  "positive_count": 35346,
+  "positive_rate": 0.13933301797540207
+}

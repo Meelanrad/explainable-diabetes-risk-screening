@@ -1,0 +1,10 @@
+{
+  "dataset": "CDC Diabetes Health Indicators",
+  "uci_id": 891,
+  "uci_doi": "10.24432/C53919",
+  "source_url": "https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators",
+  "rows": 253680,
+  "predictors": 21,
+  "target": "Diabetes_binary",
+  "missing_values": 0
+}
