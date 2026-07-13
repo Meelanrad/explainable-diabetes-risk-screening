@@ -509,6 +509,10 @@ add_table(doc, ["Variable", "Coding", "Meaning"], dictionary_rows, widths=[2.0, 
 page_break(doc)
 add_heading(doc, "Appendix C. Reproducibility and submission evidence", 1)
 add_paragraph(doc, "Repository: https://github.com/wtftwtft/explainable-diabetes-risk-screening", first_indent=False)
+add_figure(doc, FIGURES / "streamlit_interface.png", "Figure C1. Working Streamlit interface loaded from the saved model artefact.", 7.0)
+
+page_break(doc)
+add_heading(doc, "Appendix C. Reproducibility and submission evidence (continued)", 1)
 add_table(doc,
     ["Artefact", "Location / purpose"],
     [

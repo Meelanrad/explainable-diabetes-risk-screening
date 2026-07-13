@@ -33,7 +33,7 @@ def test_required_result_files_exist():
         "figures/confusion_matrices.png",
         "figures/roc_curves.png",
         "figures/system_architecture.png",
+        "figures/streamlit_interface.png",
     ]
     for relative in required:
         assert (ROOT / "results" / relative).exists(), relative
-

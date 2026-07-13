@@ -31,6 +31,10 @@ flowchart LR
     F --> H[Risk-pattern output and explanation]
 ```
 
+## Working interface
+
+![Streamlit diabetes risk-pattern screening interface](results/figures/streamlit_interface.png)
+
 ## Dataset
 
 - **Source:** [UCI CDC Diabetes Health Indicators](https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators)
