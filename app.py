@@ -10,6 +10,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from src.project_config import FRIENDLY_NAMES
+
 ROOT = Path(__file__).resolve().parent
 MODEL_PATH = ROOT / "models" / "diabetes_screening_pipeline.joblib"
 METADATA_PATH = ROOT / "models" / "model_metadata.json"
@@ -107,10 +109,13 @@ if submitted:
     transformed = model.named_steps["preprocessing"].transform(row)[0]
     coefficients = model.named_steps["model"].coef_[0]
     contributions = pd.Series(transformed * coefficients, index=metadata["feature_order"]).sort_values(key=np.abs, ascending=False).head(5)
-    st.subheader("Largest influences on this model score")
+    st.subheader("Largest contributions to the model’s log-odds score")
+    st.caption(
+        "Positive contributions increase the model’s estimated log-odds for the positive "
+        "survey-status class; negative contributions reduce it. These are model associations, "
+        "not causal effects."
+    )
     for feature, value in contributions.items():
-        direction = "increased" if value > 0 else "reduced"
-        st.write(f"• **{feature}** {direction} the model score")
+        st.write(f"• **{FRIENDLY_NAMES[feature]}:** {value:+.3f}")
 
     st.warning("Do not use this result to make medical decisions. Diabetes assessment requires appropriate clinical testing and professional interpretation.")
-

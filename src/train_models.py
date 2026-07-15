@@ -17,9 +17,11 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     ConfusionMatrixDisplay,
     accuracy_score,
+    average_precision_score,
     auc,
     confusion_matrix,
     f1_score,
+    precision_recall_curve,
     precision_score,
     recall_score,
     roc_curve,
@@ -37,12 +39,15 @@ from project_config import (
     FIGURES_DIR,
     FRIENDLY_NAMES,
     KNN_TUNING_SAMPLE_SIZE,
+    KNN_NEIGHBORS,
+    KNN_WEIGHTS,
     METADATA_FILE,
     MODEL_DIR,
     MODEL_FILE,
     RANDOM_SEED,
     RESULTS_DIR,
     SCREENING_RECALL_TARGET,
+    SCREENING_RECALL_TARGET_DESCRIPTION,
     TARGET,
     TEST_SIZE,
 )
@@ -78,6 +83,7 @@ class ModelResult:
     specificity: float
     f1: float
     roc_auc: float
+    average_precision: float
     tn: int
     fp: int
     fn: int
@@ -124,6 +130,7 @@ def evaluate(name: str, y_true, probability, threshold: float, seconds: float) -
         specificity=float(specificity),
         f1=float(f1_score(y_true, prediction, zero_division=0)),
         roc_auc=float(roc_auc_score(y_true, probability)),
+        average_precision=float(average_precision_score(y_true, probability)),
         tn=int(tn),
         fp=int(fp),
         fn=int(fn),
@@ -152,7 +159,7 @@ def choose_threshold(y_true, probability, recall_target: float) -> tuple[float, 
 
 def save_figure(name: str) -> None:
     plt.tight_layout()
-    plt.savefig(FIGURES_DIR / name, dpi=220, bbox_inches="tight")
+    plt.savefig(FIGURES_DIR / name, dpi=300, bbox_inches="tight")
     plt.close()
 
 
@@ -212,14 +219,15 @@ def plot_knn_tuning(results: pd.DataFrame) -> None:
 
 def plot_evaluation(results: list[ModelResult], y_test, probabilities: dict[str, np.ndarray]) -> None:
     table = pd.DataFrame([asdict(item) for item in results])
-    metrics = ["accuracy", "precision", "recall", "specificity", "f1", "roc_auc"]
+    metrics = ["accuracy", "precision", "recall", "specificity", "f1", "roc_auc", "average_precision"]
     plotted = table.set_index("model")[metrics].T
-    ax = plotted.plot(kind="bar", figsize=(9, 5), color=[NAVY, TEAL, GOLD])
+    plotted.index = ["Accuracy", "Precision", "Recall", "Specificity", "F1", "ROC-AUC", "Avg. precision"]
+    ax = plotted.plot(kind="bar", figsize=(10, 5.2), color=[NAVY, TEAL, GOLD])
     ax.set_ylim(0, 1.03)
     ax.set_ylabel("Score")
     ax.set_title("Untouched test-set model comparison")
     ax.legend(title="", bbox_to_anchor=(1.02, 1), loc="upper left", frameon=False)
-    plt.xticks(rotation=0)
+    plt.xticks(rotation=18, ha="right")
     save_figure("model_comparison.png")
 
     fig, axes = plt.subplots(1, len(results), figsize=(12, 3.7))
@@ -244,6 +252,24 @@ def plot_evaluation(results: list[ModelResult], y_test, probabilities: dict[str,
     plt.legend(frameon=False, loc="lower right")
     save_figure("roc_curves.png")
 
+    average_precision_rows = []
+    positive_rate = float(np.mean(y_test))
+    plt.figure(figsize=(7.2, 5))
+    for name, probability in probabilities.items():
+        precision, recall, _ = precision_recall_curve(y_test, probability)
+        average_precision = float(average_precision_score(y_test, probability))
+        average_precision_rows.append({"model": name, "average_precision": average_precision})
+        plt.plot(recall, precision, linewidth=2, label=f"{name} (AP {average_precision:.3f})")
+    plt.axhline(positive_rate, linestyle="--", color=GREY, label=f"Positive prevalence ({positive_rate:.3f})")
+    plt.xlabel("Recall")
+    plt.ylabel("Precision")
+    plt.title("Precision–recall curves on the untouched test set")
+    plt.xlim(0, 1.01)
+    plt.ylim(0, 1.01)
+    plt.legend(frameon=False, loc="upper right")
+    save_figure("precision_recall_curves.png")
+    pd.DataFrame(average_precision_rows).to_csv(RESULTS_DIR / "average_precision.csv", index=False)
+
 
 def plot_coefficients(pipeline: Pipeline) -> pd.DataFrame:
     coefficients = pipeline.named_steps["model"].coef_[0]
@@ -260,26 +286,65 @@ def plot_coefficients(pipeline: Pipeline) -> pd.DataFrame:
 
 
 def plot_architecture() -> None:
-    fig, ax = plt.subplots(figsize=(11, 3.3))
-    ax.set_xlim(0, 11)
-    ax.set_ylim(0, 3.3)
+    fig, ax = plt.subplots(figsize=(13.4, 5.7))
+    ax.set_xlim(0, 13.4)
+    ax.set_ylim(0, 5.7)
     ax.axis("off")
-    boxes = [
-        (0.2, "CDC/BRFSS\nCSV data"),
-        (2.4, "Validate, split\nand scale"),
-        (4.6, "Train LR and\ntune KNN"),
-        (6.8, "Evaluate and\nsave model"),
-        (9.0, "Streamlit input\nand risk pattern"),
+
+    def add_path(y: float, labels: list[str], colors: list[str]) -> None:
+        xs = [0.35, 3.0, 5.65, 8.3, 10.95]
+        width, height = 2.05, 0.95
+        for index, (x, label, color) in enumerate(zip(xs, labels, colors)):
+            ax.add_patch(
+                plt.Rectangle((x, y), width, height, facecolor=color, edgecolor="none", alpha=0.97)
+            )
+            ax.text(
+                x + width / 2,
+                y + height / 2,
+                label,
+                color="white",
+                ha="center",
+                va="center",
+                fontsize=9.2,
+                fontweight="bold",
+            )
+            if index < len(labels) - 1:
+                ax.annotate(
+                    "",
+                    xy=(xs[index + 1] - 0.12, y + height / 2),
+                    xytext=(x + width + 0.12, y + height / 2),
+                    arrowprops=dict(arrowstyle="->", color=GOLD, lw=2.0),
+                )
+
+    training_labels = [
+        "CDC/BRFSS\ndataset",
+        "Validation, split\nand preprocessing",
+        "Logistic regression\nand KNN training",
+        "Training-only evaluation\nand model selection",
+        "Saved model\nartefact",
     ]
-    for index, (x, label) in enumerate(boxes):
-        color = TEAL if index in (2, 4) else NAVY
-        ax.add_patch(plt.Rectangle((x, 1.15), 1.65, 1.0, facecolor=color, edgecolor="none", alpha=0.96))
-        ax.text(x + 0.825, 1.65, label, color="white", ha="center", va="center", fontsize=10, fontweight="bold")
-        if index < len(boxes) - 1:
-            ax.annotate("", xy=(x + 2.15, 1.65), xytext=(x + 1.7, 1.65), arrowprops=dict(arrowstyle="->", color=GOLD, lw=2.2))
-    ax.text(0.2, 2.65, "Model-based prediction architecture", fontsize=14, fontweight="bold", color=NAVY)
-    ax.text(0.2, 0.55, "Training path", color=GREY, fontsize=9)
-    ax.text(9.0, 0.55, "New-input prediction path", color=GREY, fontsize=9)
+    inference_labels = [
+        "New questionnaire\ninput",
+        "Saved preprocessing\nand model",
+        "Probability\nscore",
+        "Locked threshold\nrule",
+        "Risk-pattern message\nand explanation",
+    ]
+    add_path(3.55, training_labels, [NAVY, NAVY, TEAL, NAVY, TEAL])
+    add_path(1.05, inference_labels, [NAVY, TEAL, NAVY, NAVY, TEAL])
+    ax.text(0.35, 5.08, "Model-based diabetes survey-pattern classifier", fontsize=15, fontweight="bold", color=NAVY)
+    ax.text(0.35, 4.67, "TRAINING PATH", color=TEAL, fontsize=10.5, fontweight="bold")
+    ax.text(0.35, 2.17, "INFERENCE PATH (STREAMLIT USES THE SAVED ARTEFACT)", color=TEAL, fontsize=10.5, fontweight="bold")
+    ax.annotate(
+        "selected artefact",
+        xy=(11.98, 2.15),
+        xytext=(11.98, 3.48),
+        ha="center",
+        va="center",
+        fontsize=8.5,
+        color=GREY,
+        arrowprops=dict(arrowstyle="->", color=GREY, lw=1.5, linestyle="--"),
+    )
     save_figure("system_architecture.png")
 
 
@@ -343,9 +408,12 @@ def main() -> None:
 
     tuning_frame = stratified_sample(pd.concat([X_train, y_train], axis=1), KNN_TUNING_SAMPLE_SIZE, RANDOM_SEED + 1)
     knn = make_pipeline(KNeighborsClassifier())
+    # KNN tuning is restricted to a training-only subset. Its final test result
+    # uses the classifier's default 0.50 probability decision rule; the test set
+    # is not used to choose K, weighting, or a KNN-specific threshold.
     grid = GridSearchCV(
         knn,
-        param_grid={"model__n_neighbors": [11, 21, 31], "model__weights": ["uniform", "distance"]},
+        param_grid={"model__n_neighbors": KNN_NEIGHBORS, "model__weights": KNN_WEIGHTS},
         scoring="recall",
         cv=StratifiedKFold(n_splits=3, shuffle=True, random_state=RANDOM_SEED),
         n_jobs=1,
@@ -385,7 +453,17 @@ def main() -> None:
         "test_rows": int(len(X_test)),
         "positive_rate_analysis_sample": float(y.mean()),
         "selection_reason": "Course-aligned, interpretable baseline with a training-only threshold selected to prioritize recall.",
+        "threshold_selection": {
+            "recall_target": SCREENING_RECALL_TARGET,
+            "recall_target_interpretation": SCREENING_RECALL_TARGET_DESCRIPTION,
+            "method": "Five-fold out-of-fold logistic-regression probabilities from training data only.",
+        },
+        "knn_decision_rule": "Course-aligned comparator evaluated at the default 0.50 rule; no KNN threshold was tuned on the test set.",
         "best_knn_parameters": grid.best_params_,
+        "average_precision": {
+            "Logistic regression": float(average_precision_score(y_test, logistic_probability)),
+            "KNN": float(average_precision_score(y_test, knn_probability)),
+        },
         "logistic_cv_mean": {column: float(cv_table[column].mean()) for column in cv_table if column.startswith("test_")},
         "test_results": [asdict(item) for item in results],
     }

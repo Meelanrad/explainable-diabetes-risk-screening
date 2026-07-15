@@ -31,9 +31,19 @@
   "test_rows": 12000,
   "positive_rate_analysis_sample": 0.13933333333333334,
   "selection_reason": "Course-aligned, interpretable baseline with a training-only threshold selected to prioritize recall.",
+  "threshold_selection": {
+    "recall_target": 0.75,
+    "recall_target_interpretation": "An educational design objective used to demonstrate threshold-dependent screening trade-offs; it is not a clinically validated operating requirement.",
+    "method": "Five-fold out-of-fold logistic-regression probabilities from training data only."
+  },
+  "knn_decision_rule": "Course-aligned comparator evaluated at the default 0.50 rule; no KNN threshold was tuned on the test set.",
   "best_knn_parameters": {
-    "model__n_neighbors": 11,
+    "model__n_neighbors": 3,
     "model__weights": "distance"
+  },
+  "average_precision": {
+    "Logistic regression": 0.4195460327988324,
+    "KNN": 0.24016979934338256
   },
   "logistic_cv_mean": {
     "test_accuracy": 0.8615,
@@ -52,11 +62,12 @@
       "specificity": 0.981409759876065,
       "f1": 0.23901747756258857,
       "roc_auc": 0.8253121768667142,
+      "average_precision": 0.4195460327988324,
       "tn": 10136,
       "fp": 192,
       "fn": 1419,
       "tp": 253,
-      "prediction_seconds": 0.0031591659999321564
+      "prediction_seconds": 0.0028556250035762787
     },
     {
       "model": "Logistic (0.15)",
@@ -67,26 +78,28 @@
       "specificity": 0.7450619674670798,
       "f1": 0.4480894015861572,
       "roc_auc": 0.8253121768667142,
+      "average_precision": 0.4195460327988324,
       "tn": 7695,
       "fp": 2633,
       "fn": 429,
       "tp": 1243,
-      "prediction_seconds": 0.0031591659999321564
+      "prediction_seconds": 0.0028556250035762787
     },
     {
-      "model": "KNN (K=11)",
+      "model": "KNN (K=3)",
       "threshold": 0.5,
-      "accuracy": 0.8538333333333333,
-      "precision": 0.4288194444444444,
-      "recall": 0.14772727272727273,
-      "specificity": 0.968144848954299,
-      "f1": 0.2197508896797153,
-      "roc_auc": 0.7600832062419622,
-      "tn": 9999,
-      "fp": 329,
-      "fn": 1425,
-      "tp": 247,
-      "prediction_seconds": 0.2869673329996658
+      "accuracy": 0.8313333333333334,
+      "precision": 0.3447971781305115,
+      "recall": 0.23385167464114834,
+      "specificity": 0.9280596436870643,
+      "f1": 0.2786885245901639,
+      "roc_auc": 0.6694648484261673,
+      "average_precision": 0.24016979934338256,
+      "tn": 9585,
+      "fp": 743,
+      "fn": 1281,
+      "tp": 391,
+      "prediction_seconds": 1.1823609580023913
     }
   ]
 }

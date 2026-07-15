@@ -16,6 +16,12 @@ ANALYSIS_SAMPLE_SIZE = 60_000
 TEST_SIZE = 0.20
 KNN_TUNING_SAMPLE_SIZE = 12_000
 SCREENING_RECALL_TARGET = 0.75
+SCREENING_RECALL_TARGET_DESCRIPTION = (
+    "An educational design objective used to demonstrate threshold-dependent "
+    "screening trade-offs; it is not a clinically validated operating requirement."
+)
+KNN_NEIGHBORS = [3, 5, 7, 9, 11, 15, 21, 31]
+KNN_WEIGHTS = ["uniform", "distance"]
 
 FEATURES = [
     "HighBP",
@@ -64,4 +70,3 @@ FRIENDLY_NAMES = {
     "Education": "Education category",
     "Income": "Income category",
 }
-
