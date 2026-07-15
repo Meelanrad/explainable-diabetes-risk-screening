@@ -49,6 +49,22 @@ The Streamlit interface uses the saved artefact after training. It does not part
 
 ![Streamlit diabetes risk-pattern screening prediction result](results/figures/streamlit_prediction_result.png)
 
+## Local execution evidence
+
+The following screenshot records a complete local rerun of model training and
+the automated checks. The terminal output was produced from the repository on
+the author's computer; it was not manually composed.
+
+![Local reproducibility check in macOS Terminal](results/figures/local_reproducibility_check.png)
+
+For a shorter live demonstration, the repository also includes commands to
+inspect the local dataset and run a fictional profile through the saved model:
+
+```bash
+.venv-run/bin/python scripts/inspect_dataset.py
+.venv-run/bin/python scripts/demo_prediction.py
+```
+
 ## Dataset
 
 - **Source:** [UCI CDC Diabetes Health Indicators](https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators)

@@ -57,6 +57,7 @@ def main() -> None:
     print("=" * 72)
     print("LOCAL REPRODUCIBILITY CHECK — DIABETES RISK-PATTERN SCREENING")
     print("=" * 72)
+    print("Command: .venv-run/bin/python scripts/run_local_evidence.py")
     print(f"Project: {PROJECT_ROOT}")
     print(f"Python:  {platform.python_version()}")
     print("\n[1/2] Retraining logistic regression and KNN from the local CSV ...")

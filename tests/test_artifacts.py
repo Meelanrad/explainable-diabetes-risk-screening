@@ -86,6 +86,7 @@ def test_required_result_files_exist():
         "figures/system_architecture.png",
         "figures/streamlit_input_form.png",
         "figures/streamlit_prediction_result.png",
+        "figures/local_reproducibility_check.png",
     ]
     for relative in required:
         assert (ROOT / "results" / relative).exists(), relative

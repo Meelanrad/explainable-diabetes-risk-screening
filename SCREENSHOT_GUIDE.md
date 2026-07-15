@@ -18,7 +18,7 @@ focused on the analysis.
 
 4. Wait until the final disclaimer and line of equals signs appear.
 5. Take a selected-area screenshot with **Shift–Command–4** and include:
-   - the command entered;
+   - the command printed at the top of the result;
    - the local project path;
    - the dataset split;
    - the model-result table;
@@ -69,3 +69,50 @@ Recommended wording for the implementation section or declaration:
 Do not describe the implementation as entirely handwritten if that is not
 accurate. The academically stronger claim is that the work was AI-assisted,
 student-directed, locally executed, checked, and understood.
+
+## Optional screenshot 3 — inspect the local dataset
+
+Run:
+
+```bash
+clear
+.venv-run/bin/python scripts/inspect_dataset.py
+```
+
+This demonstrates that the submitted code can load and inspect the actual CSV
+on the computer. Suggested caption:
+
+> **Figure C4. Local inspection of the CDC/BRFSS dataset.** The submitted
+> Python code loaded the local CSV and verified its row count, predictor count,
+> missing-cell count, and imbalanced reported-status distribution.
+
+## Optional screenshot 4 — execute the saved model
+
+Run:
+
+```bash
+clear
+.venv-run/bin/python scripts/demo_prediction.py
+```
+
+This loads the saved pipeline and evaluates a fictional profile. Suggested
+caption:
+
+> **Figure C5. Local execution of the saved prediction pipeline.** A fictional
+> profile was passed through the saved logistic-regression pipeline, producing
+> a model score, threshold result, and the largest feature contributions. The
+> example is educational and not a diagnosis.
+
+## Optional code excerpt in Terminal
+
+If a code screenshot is specifically requested, show the model-training block
+with line numbers:
+
+```bash
+clear
+nl -ba src/train_models.py | sed -n '372,444p'
+```
+
+Do not use more than one code-only screenshot. A code listing shows what was
+written, while the three execution screenshots above provide stronger evidence
+that the project actually works.
