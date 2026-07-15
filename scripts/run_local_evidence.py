@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-import platform
 import subprocess
 import sys
 from time import perf_counter
@@ -54,44 +53,36 @@ def run_tests() -> tuple[str, float]:
 
 
 def main() -> None:
-    print("=" * 72)
-    print("LOCAL REPRODUCIBILITY CHECK — DIABETES RISK-PATTERN SCREENING")
-    print("=" * 72)
-    print("Command: .venv-run/bin/python scripts/run_local_evidence.py")
-    print(f"Project: {PROJECT_ROOT}")
-    print(f"Python:  {platform.python_version()}")
-    print("\n[1/2] Retraining logistic regression and KNN from the local CSV ...")
+    print("Training logistic regression and KNN from the local CSV...", flush=True)
 
     metadata, training_seconds = run_training()
-    print(f"      Completed in {training_seconds:.1f} seconds")
+    print(f"Training finished in {training_seconds:.1f} seconds")
     print(
-        "      Dataset: "
+        "Data used: "
         f"{metadata['full_dataset_rows']:,} full rows; "
         f"{metadata['train_rows']:,} train; {metadata['test_rows']:,} untouched test"
     )
     print(
-        "      Selected model: "
+        "Selected model: "
         f"{metadata['selected_model']} at threshold {metadata['decision_threshold']:.2f}"
     )
 
-    print("\n      Untouched test-set results")
-    print("      Model                 Recall    F1     ROC-AUC    Avg precision")
-    print("      " + "-" * 61)
+    print("\nUntouched test-set results")
+    print("Model                 Recall    F1    ROC-AUC    AP")
     for result in metadata["test_results"]:
         print(
-            f"      {result['model']:<21}"
+            f"{result['model']:<21}"
             f"{result['recall']:>7.3f}  "
             f"{result['f1']:>6.3f}  "
             f"{result['roc_auc']:>8.3f}  "
-            f"{result['average_precision']:>13.3f}"
+            f"{result['average_precision']:>5.3f}"
         )
 
-    print("\n[2/2] Running automated artifact and prediction checks ...")
+    print("\nRunning the project tests...", flush=True)
     test_summary, test_seconds = run_tests()
-    print(f"      {test_summary} ({test_seconds:.1f} seconds)")
-    print("\nSaved model and figures were regenerated on this computer.")
-    print("Educational prototype only — not a diagnosis or clinical device.")
-    print("=" * 72)
+    print(f"{test_summary} ({test_seconds:.1f} seconds)")
+    print("Done. The saved model and figures were updated.")
+    print("This is an educational prototype, not a medical diagnosis.")
 
 
 if __name__ == "__main__":

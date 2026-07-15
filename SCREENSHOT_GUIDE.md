@@ -16,10 +16,9 @@ focused on the analysis.
    .venv-run/bin/python scripts/run_local_evidence.py
    ```
 
-4. Wait until the final disclaimer and line of equals signs appear.
+4. Wait until the final educational-prototype notice appears.
 5. Take a selected-area screenshot with **Shift–Command–4** and include:
-   - the command printed at the top of the result;
-   - the local project path;
+   - the command entered at the Terminal prompt;
    - the dataset split;
    - the model-result table;
    - the `6 passed` test result.
