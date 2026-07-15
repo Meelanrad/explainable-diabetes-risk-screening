@@ -67,7 +67,7 @@
       "fp": 192,
       "fn": 1419,
       "tp": 253,
-      "prediction_seconds": 0.00250716699520126
+      "prediction_seconds": 0.0031927079980960116
     },
     {
       "model": "Logistic (0.15)",
@@ -83,7 +83,7 @@
       "fp": 2633,
       "fn": 429,
       "tp": 1243,
-      "prediction_seconds": 0.00250716699520126
+      "prediction_seconds": 0.0031927079980960116
     },
     {
       "model": "KNN (K=3)",
@@ -99,7 +99,7 @@
       "fp": 743,
       "fn": 1281,
       "tp": 391,
-      "prediction_seconds": 1.2050086249946617
+      "prediction_seconds": 1.2572025830013445
     }
   ]
 }

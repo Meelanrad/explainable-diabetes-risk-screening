@@ -181,6 +181,44 @@ def add_table(doc, headers, rows, widths=None, font_size=8.5):
     return table
 
 
+def add_table_caption(doc, text: str):
+    cap = doc.add_paragraph()
+    cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    cap.paragraph_format.space_after = Pt(5)
+    run = cap.add_run(text)
+    run.italic = True
+    run.font.size = Pt(8.5)
+    run.font.color.rgb = RGBColor.from_string(GREY)
+    return cap
+
+
+def add_code_listing(doc, code: str, caption: str):
+    table = doc.add_table(rows=1, cols=1)
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.style = "Table Grid"
+    table.autofit = False
+    cell = table.cell(0, 0)
+    shade(cell, "F3F4F6")
+    set_cell_margins(cell, top=90, start=120, bottom=90, end=120)
+    cell.width = Inches(6.85)
+    p = cell.paragraphs[0]
+    p.paragraph_format.space_after = Pt(0)
+    p.paragraph_format.line_spacing = 1.0
+    r = p.add_run(code.strip())
+    r.font.name = "Courier New"
+    r._element.rPr.rFonts.set(qn("w:ascii"), "Courier New")
+    r._element.rPr.rFonts.set(qn("w:hAnsi"), "Courier New")
+    r.font.size = Pt(7.2)
+    cap = doc.add_paragraph()
+    cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    cap.paragraph_format.space_after = Pt(5)
+    rr = cap.add_run(caption)
+    rr.italic = True
+    rr.font.size = Pt(8.3)
+    rr.font.color.rgb = RGBColor.from_string(GREY)
+    return cap
+
+
 def add_callout(doc, title: str, text: str, fill=PALE_TEAL, accent=TEAL):
     table = doc.add_table(rows=1, cols=1)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -310,25 +348,33 @@ add_callout(doc, "Outcome definition", "The model predicts the dataset label—0
 page_break(doc)
 add_heading(doc, "3. Proposed solution and algorithms", 1)
 add_heading(doc, "3.1 Model-based system", 2)
-add_paragraph(doc, "The solution follows the course’s model-based prediction pattern: labelled training data are processed by learning algorithms to produce trained models; new input data are then passed to the saved model to generate output. Figure 1 shows the implemented components. It does not include an LLM or an MCP workflow because the requirement is structured classification, for which conventional supervised models are more direct, reproducible and measurable.")
-add_figure(doc, FIGURES / "system_architecture.png", "Figure 1. Implemented model-based architecture and data flow.", 7.0)
+add_paragraph(doc, "The solution follows the course’s model-based prediction pattern: labelled training data are processed by learning algorithms to produce trained models; new input data are then passed to the saved model to generate output. Figure 1 shows the implemented components. Table 1 maps the implementation to the alternatives in the course diagram. An MCP agent is not claimed because no LLM orchestrates tools in this project; adding an unimplemented agent would weaken reproducibility rather than strengthen the classification solution.")
+add_table(doc,
+    ["Course component", "Used", "Evidence in this project"],
+    [
+        ["Supervised model", "Yes", "Logistic regression and KNN trained from labelled records"],
+        ["Analytics pipeline", "Yes", "Validation, sampling, preprocessing, tuning and evaluation"],
+        ["Prediction interface", "Yes", "Saved logistic pipeline loaded by Streamlit"],
+        ["Plain LLM API", "No", "No generated medical output or external AI service"],
+        ["MCP agent workflow", "No", "Not needed for the implemented model-based prediction task"],
+    ], widths=[1.65, .65, 4.5], font_size=7.7)
+add_table_caption(doc, "Table 1. Coverage of the model, pipeline, interface and optional LLM/MCP components.")
+add_figure(doc, FIGURES / "system_architecture.png", "Figure 1. Implemented model-based architecture and data flow.", 5.65)
 add_heading(doc, "3.2 Data flow", 2)
 add_bullets(doc, [
     "Acquire the official UCI version of the CDC Diabetes Health Indicators dataset and validate its schema.",
-    "Retain the full 253,680-record file for data description and descriptive charts.",
-    "Draw a reproducible stratified analytical sample of 60,000 records, preserving the 13.9% positive-label proportion.",
-    "Create an 80:20 stratified split: 48,000 training records and 12,000 untouched test records.",
+    "Retain 253,680 records for description; draw a stratified 60,000-record analytical sample and an 80:20 split.",
     "Fit median imputation and standardization inside each model pipeline so test information cannot influence preprocessing.",
     "Tune KNN and select the logistic screening threshold using training data only; evaluate once on the locked test set.",
     "Save the selected pipeline, decision threshold and feature order; load them in Streamlit for new-input classification.",
 ])
-add_paragraph(doc, "The saved artefact is a scikit-learn Pipeline rather than a bare estimator. This ensures that the same imputation and scaling learned during training are applied when the interface receives a new record.")
+add_paragraph(doc, "The saved artefact is a scikit-learn Pipeline rather than a bare estimator, so the interface applies the same imputation and scaling learned during training.")
 
 # PAGE 5 — algorithms
 page_break(doc)
 add_heading(doc, "3.3 Algorithm selection", 2)
 add_paragraph(doc, "Logistic regression is the primary model because the target has two classes and the method yields a continuous score through the logistic function. For predictors x and coefficients β, the model estimates p=1/(1+e⁻ᶻ), where z=β₀+Σβᵢxᵢ. Coefficients can be inspected after standardization, which supports a transparent discussion of direction and relative magnitude. The coefficients are associations conditional on the included variables; they are not causal effects.")
-add_paragraph(doc, "K-nearest neighbours provides a similarity-based comparison aligned with the module. It stores training observations and classifies a new record from the labels of nearby standardized records. The original nearest-neighbour formulation is nonparametric,{{8}} but its results depend strongly on scaling, K and weighting. The grid tested K∈{11,21,31} with uniform and inverse-distance weighting using three-fold stratified cross-validation on a 12,000-record subset of the training data. The selected KNN was then refitted on all 48,000 training records.")
+add_paragraph(doc, "K-nearest neighbours provides a similarity-based comparison aligned with the module. It stores training observations and classifies a new record from the labels of nearby standardized records. The original nearest-neighbour formulation is nonparametric,{{8}} but results depend strongly on scaling, K and weighting. Training-only grid search tested K∈{3,5,7,9,11,15,21,31} with uniform and inverse-distance weighting. It selected K=3 with distance weighting before the comparator was refitted on all 48,000 training records.")
 add_table(doc,
     ["Decision", "Logistic regression", "KNN"],
     [
@@ -339,6 +385,7 @@ add_table(doc,
         ["Prediction cost", "Very low", "Higher as reference set grows"],
         ["Expected role", "Selected screening baseline", "Course-aligned comparator"],
     ], widths=[1.5, 2.65, 2.65], font_size=8.5)
+add_table_caption(doc, "Table 2. Comparison of the two implemented supervised algorithms.")
 add_heading(doc, "3.4 Evaluation and selection rule", 2)
 add_paragraph(doc, "Accuracy alone is unsuitable for the imbalanced target because a classifier can appear strong by favouring the majority class. Precision measures the fraction of positive predictions that are correct; recall measures the fraction of positive-status records detected; specificity measures correctly rejected negative records; F1 balances precision and recall; and ROC-AUC measures ranking across thresholds. Precision–recall behaviour is especially informative when the positive class is uncommon.{{9}}")
 add_paragraph(doc, "The default threshold of 0.50 was evaluated as a baseline. Separately, five-fold out-of-fold probabilities from training data were searched from 0.05 to 0.95. Among thresholds meeting a recall target of 0.75, the threshold with the highest F1 was selected. This produced 0.15, which was locked before test evaluation. The final model was selected for screening utility, interpretability and reproducibility—not for the highest raw accuracy.")
@@ -359,39 +406,70 @@ add_table(doc,
         ["Model sample", "60,000", "Fixed seed 42; same sample for both algorithms"],
         ["File format", "CSV", "Schema and feature order validated"],
     ], widths=[1.6, 2.0, 3.2], font_size=7.8)
+add_table_caption(doc, "Table 3. Verified dataset characteristics and analytical treatment.")
 add_paragraph(doc, "The main limitations originate from meaning rather than missing cells: self-report can be incorrect; the target combines prediabetes with diabetes; survey categories lose clinical detail; no A1C or glucose measurements are present; and observations are cross-sectional. Repeated rows were retained because identical coded responses can represent different respondents. Similar profiles across a random split may make KNN evaluation optimistic, so external validation remains necessary.")
 
 # PAGE 7 — implementation
-page_break(doc)
 add_heading(doc, "5. Implementation", 1)
 add_heading(doc, "5.1 Reproducible software pipeline", 2)
-add_paragraph(doc, "The implementation was run locally in Python 3.12 with pandas, NumPy, scikit-learn, matplotlib, joblib, pytest and Streamlit. Scikit-learn provides consistent estimator, pipeline and evaluation interfaces for classical machine-learning methods.{{12}} Package versions are pinned in requirements.txt. The repository includes source code, cached data provenance, generated result tables, charts, a serialized model, tests and instructions.")
-add_bullets(doc, [
-    "fetch_data.py downloads UCI dataset 891, verifies 253,680 rows and the expected 22-column schema, and stores provenance.",
-    "train_models.py creates the analytical sample, split, pipelines, cross-validation, threshold search, KNN grid search, metrics and figures.",
-    "The model artefact contains the fitted preprocessing and logistic estimator; model_metadata.json stores threshold 0.15 and feature order.",
-    "app.py groups the 21 inputs into clinical history, lifestyle/access and demographic/general-health panels.",
-    "pytest checks that required artefacts exist and that the saved model returns a valid score for a complete input row.",
-])
+add_paragraph(doc, "The implementation was run locally in Python 3.12 with pandas, NumPy, scikit-learn, matplotlib, joblib, pytest and Streamlit.{{12}} Codex assisted with code structure, debugging and documentation; I directed the research question, dataset choice, model comparison, threshold rationale and medical scope, then ran and verified the complete workflow on my computer. Package versions and exact commands are retained in the repository.")
+add_code_listing(doc, """
+def make_pipeline(model):
+    preprocessing = ColumnTransformer([
+        ("numeric", Pipeline([
+            ("imputer", SimpleImputer(strategy="median")),
+            ("scaler", StandardScaler())
+        ]), FEATURES)
+    ])
+    return Pipeline([("preprocessing", preprocessing), ("model", model)])
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=TEST_SIZE, stratify=y, random_state=RANDOM_SEED
+)
+""", "Listing 1. Leakage-resistant preprocessing pipeline and stratified split from src/train_models.py.")
 add_heading(doc, "5.2 Leakage control and threshold selection", 2)
-add_paragraph(doc, "Preprocessing was fitted only within training folds. Median imputation and StandardScaler were placed inside a ColumnTransformer/Pipeline, so each cross-validation fold learned its own medians, means and standard deviations. Although the source file had no missing cells, the imputer makes the saved pipeline fail safely if a compatible future record contains a missing numeric value. The untouched test set did not participate in hyperparameter or threshold selection.")
-add_figure(doc, FIGURES / "threshold_tradeoff.png", "Figure 3. Training-only threshold analysis; 0.15 met the recall target and maximized F1 among eligible thresholds.", 5.65)
-add_paragraph(doc, "Five-fold cross-validation for logistic regression at threshold 0.50 produced mean accuracy 0.862, precision 0.512, recall 0.145, F1 0.226 and ROC-AUC 0.822. The contrast between accuracy and recall exposed the class-imbalance problem and justified the screening-specific threshold analysis.")
+add_paragraph(doc, "Preprocessing was fitted only within training folds. Five-fold out-of-fold logistic probabilities selected the 0.15 threshold from training data, while a separate training subset was used for KNN grid search. The untouched test set did not participate in either decision.")
+add_code_listing(doc, """
+oof_probability = cross_val_predict(
+    logistic, X_train, y_train, cv=cv, method="predict_proba", n_jobs=1
+)[:, 1]
+screening_threshold, threshold_table = choose_threshold(
+    y_train.to_numpy(), oof_probability, SCREENING_RECALL_TARGET
+)
+grid = GridSearchCV(
+    knn,
+    {"model__n_neighbors": KNN_NEIGHBORS,
+     "model__weights": KNN_WEIGHTS},
+    scoring="recall", cv=StratifiedKFold(3, shuffle=True, random_state=42)
+)
+""", "Listing 2. Training-only threshold selection and KNN tuning from src/train_models.py.")
+add_paragraph(doc, "Five-fold logistic cross-validation produced mean ROC-AUC 0.822. The 0.862 mean accuracy but 0.145 recall at the default rule exposed the class-imbalance problem and motivated threshold analysis. The 0.75 recall target is an educational design objective, not a clinically validated operating requirement.")
 
 # PAGE 8 — results
 page_break(doc)
 add_heading(doc, "5.3 Test-set results and deployed model", 2)
-add_paragraph(doc, "The locked test set contained 12,000 records, including 1,672 positive-status records. Table 3 reports all test metrics. KNN grid search selected K=11 with inverse-distance weighting. The logistic model ranked cases better (ROC-AUC 0.825 versus 0.760) and predicted almost instantaneously. At 0.50, however, both algorithms missed more than 84% of positive-status records.")
+add_paragraph(doc, "The locked test set contained 12,000 records, including 1,672 positive-status records. Table 4 reports the final metrics. Logistic regression ranked cases better than tuned KNN (ROC-AUC 0.825 versus 0.669; average precision 0.420 versus 0.240). At the default 0.50 rule, both models still missed most positive-status records.")
 add_table(doc,
-    ["Model / rule", "Acc.", "Prec.", "Recall", "Spec.", "F1", "AUC"],
+    ["Model / rule", "Acc.", "Prec.", "Recall", "Spec.", "F1", "AUC", "AP"],
     [
-        ["Logistic, 0.50", "0.866", "0.569", "0.151", "0.981", "0.239", "0.825"],
-        ["Logistic, 0.15", "0.745", "0.321", "0.743", "0.745", "0.448", "0.825"],
-        ["KNN, K=11", "0.854", "0.429", "0.148", "0.968", "0.220", "0.760"],
-    ], widths=[1.75, .72, .72, .72, .72, .72, .72], font_size=8.4)
-add_figure(doc, FIGURES / "confusion_matrices.png", "Figure 4. Test-set confusion matrices. The selected 0.15 threshold substantially reduces false negatives.", 7.0)
-add_paragraph(doc, "Lowering the logistic threshold from 0.50 to 0.15 increased true positives from 253 to 1,243 and reduced false negatives from 1,419 to 429. The cost was an increase in false positives from 192 to 2,633, reducing precision to 0.321 and accuracy to 0.745. This trade-off is defensible only for an initial screening prompt followed by proper testing, not for diagnosis or treatment.")
-add_paragraph(doc, "The selected logistic pipeline and 0.15 threshold power the interface. After submission, the app shows a model score, a risk-pattern message and the five largest record-level coefficient contributions. The wording avoids “you have diabetes.” Unit tests passed (2/2), and repeated training with seed 42 reproduced the selected threshold, parameters and confusion counts.")
+        ["Logistic, 0.50", "0.866", "0.569", "0.151", "0.981", "0.239", "0.825", "0.420"],
+        ["Logistic, 0.15", "0.745", "0.321", "0.743", "0.745", "0.448", "0.825", "0.420"],
+        ["KNN, K=3", "0.831", "0.345", "0.234", "0.928", "0.279", "0.669", "0.240"],
+    ], widths=[1.55, .64, .64, .64, .64, .64, .64, .64], font_size=7.7)
+add_table_caption(doc, "Table 4. Performance on the untouched 12,000-record test set.")
+add_paragraph(doc, "Lowering the logistic threshold from 0.50 to 0.15 increased true positives from 253 to 1,243 and reduced false negatives from 1,419 to 429. False positives increased from 192 to 2,633, so the rule is defensible only for an educational screening prompt followed by proper testing.")
+add_code_listing(doc, """
+probability = float(model.predict_proba(row)[0, 1])
+threshold = float(metadata["decision_threshold"])
+elevated = probability >= threshold
+
+transformed = model.named_steps["preprocessing"].transform(row)[0]
+coefficients = model.named_steps["model"].coef_[0]
+contributions = pd.Series(
+    transformed * coefficients, index=metadata["feature_order"]
+).sort_values(key=np.abs, ascending=False).head(5)
+""", "Listing 3. Saved-pipeline prediction and record-level explanation from app.py.")
+add_paragraph(doc, "The Streamlit interface uses this saved pipeline to display a model score, threshold result and five largest log-odds contributions. A fictional local demonstration produced a 25.0% score against the 15% educational threshold. Six automated tests verified feature order, repeatable prediction, missing-value handling and required outputs.")
 add_callout(doc, "Implemented output", "A working local model and Streamlit interface, with saved artefacts and genuine test results. No database, clinical integration, mobile app, continuous monitoring or regulatory validation is claimed.")
 
 # PAGE 9 — SWOT and value
@@ -423,6 +501,7 @@ for cell, (heading, fill, color, items) in zip([swot.cell(0,0), swot.cell(0,1), 
         rr = pp.add_run(item)
         rr.font.size = Pt(8.2)
 doc.add_paragraph().paragraph_format.space_after = Pt(0)
+add_table_caption(doc, "Table 5. SWOT analysis of the implemented educational screening prototype.")
 
 add_heading(doc, "6.2 Contribution of analytics and AI", 2)
 add_paragraph(doc, "The analytical contribution is not a claim of clinical superiority. It is a transparent demonstration that threshold choice can matter more to screening behaviour than the headline accuracy. The 0.50 logistic model had 86.6% accuracy but only 15.1% recall; the selected rule traded some majority-class performance for 74.3% recall. Reporting both prevents the common error of presenting an imbalanced classifier as useful based only on accuracy.")
@@ -436,7 +515,7 @@ add_heading(doc, "6.4 Limitations, ethics and future validation", 2)
 add_paragraph(doc, "Internal test performance does not establish clinical validity. The UCI preparation is based on 2015 US survey data; population prevalence, measurement practices and access patterns may differ elsewhere or over time. Income, education, healthcare coverage and cost barriers can encode structural inequity. Before any real-world use, performance should be evaluated by age, sex, race/ethnicity and socioeconomic groups; thresholds should be calibrated to the intended setting; and a prospective study should measure referral completion and harm, not only classification metrics.")
 add_paragraph(doc, "Privacy controls would need data minimisation, lawful purpose, access control, encryption, retention limits and audit trails. Human factors are equally important: labels should say “pattern,” explanations should avoid causal language, and users should be told that a low score cannot exclude diabetes. The interface intentionally stores no submitted profile. Production deployment, database integration and clinical decision support remain future work.")
 add_heading(doc, "7. Conclusion", 1)
-add_paragraph(doc, "This project implemented and tested a complete model-based pipeline for classifying reported diabetes status from 21 CDC/BRFSS lifestyle and health indicators. On an untouched 12,000-record test set, logistic regression achieved ROC-AUC 0.825 and outperformed tuned KNN’s 0.760. The default threshold produced high accuracy but unacceptable recall. A training-only screening threshold of 0.15 increased recall to 0.743 and F1 to 0.448 while retaining specificity of 0.745. Logistic regression was selected because it offered the strongest balance of ranking, screening sensitivity, interpretability and prediction speed.")
+add_paragraph(doc, "This project implemented and tested a complete model-based pipeline for classifying reported diabetes status from 21 CDC/BRFSS lifestyle and health indicators. On an untouched 12,000-record test set, logistic regression achieved ROC-AUC 0.825 and outperformed tuned KNN’s 0.669. The default threshold produced high accuracy but unacceptable recall. A training-only screening threshold of 0.15 increased recall to 0.743 and F1 to 0.448 while retaining specificity of 0.745. Logistic regression was selected because it offered the strongest balance of ranking, screening sensitivity, interpretability and prediction speed.")
 add_paragraph(doc, "The model’s answer is solid but deliberately narrow: it identifies a cross-sectional pattern associated with the dataset’s reported status. It does not show that respondents later developed diabetes, it does not diagnose current disease and it cannot establish causation. The reproducible code, saved model, genuine charts and working interface demonstrate the course concepts while preserving those medical limitations.")
 add_callout(doc, "Connection to the author’s published research", "The present report establishes a course-aligned, interpretable baseline on a different dataset. Prior work by the author and collaborators investigated diabetes prediction using multilayer perceptrons and particle-swarm-based hybrid optimisation on the 768-record Pima dataset.{{13}} The publication is related research, not reused implementation evidence; together, the works show progression from transparent baselines to specialised optimisation methods.", fill=PALE_BLUE, accent=NAVY)
 add_paragraph(doc, "Repository: https://github.com/Meelanrad/explainable-diabetes-risk-screening", align=WD_ALIGN_PARAGRAPH.CENTER, first_indent=False, space_after=0)
@@ -472,12 +551,17 @@ for ref in references:
 page_break(doc)
 add_heading(doc, "Appendix A. Additional model evidence", 1)
 add_figure(doc, FIGURES / "model_comparison.png", "Figure A1. Complete test-set metric comparison.", 6.8)
-add_figure(doc, FIGURES / "roc_curves.png", "Figure A2. ROC curves for logistic regression and KNN.", 5.8)
+add_figure(doc, FIGURES / "precision_recall_curves.png", "Figure A2. Precision-recall curves and class-prevalence reference.", 5.8)
 
 page_break(doc)
 add_heading(doc, "Appendix A. Additional model evidence (continued)", 1)
-add_figure(doc, FIGURES / "knn_tuning.png", "Figure A3. KNN grid-search results on the training subset.", 5.8)
-add_figure(doc, FIGURES / "logistic_coefficients.png", "Figure A4. Largest standardized logistic coefficients; direction is not causation.", 5.8)
+add_figure(doc, FIGURES / "threshold_tradeoff.png", "Figure A3. Training-only threshold analysis.", 5.8)
+add_figure(doc, FIGURES / "confusion_matrices.png", "Figure A4. Untouched-test confusion matrices.", 6.8)
+
+page_break(doc)
+add_heading(doc, "Appendix A. Additional model evidence (continued)", 1)
+add_figure(doc, FIGURES / "knn_tuning.png", "Figure A5. KNN grid-search results on the training subset.", 5.8)
+add_figure(doc, FIGURES / "logistic_coefficients.png", "Figure A6. Largest standardized logistic coefficients; direction is not causation.", 5.8)
 
 page_break(doc)
 add_heading(doc, "Appendix B. Data dictionary", 1)
@@ -523,7 +607,8 @@ add_table(doc,
         ["app.py", "Streamlit input and result interface"],
         ["models/", "Serialized pipeline and threshold metadata"],
         ["results/", "CSV metrics and generated PNG figures"],
-        ["tests/", "Automated artefact and prediction checks; 2 tests passed"],
+        ["scripts/", "Local dataset inspection, fictional prediction and reproducibility demonstrations"],
+        ["tests/", "Automated artefact and prediction checks; 6 tests passed"],
     ], widths=[2.0, 4.8], font_size=8.5)
 add_heading(doc, "Run commands", 2)
 for command in [
