@@ -15,9 +15,10 @@ from docx.shared import Cm, Inches, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPER_DIR = ROOT / "paper"
+GENERATED_DIR = PAPER_DIR / "generated"
 FIGURES = ROOT / "results" / "figures"
 METADATA = json.loads((ROOT / "models" / "model_metadata.json").read_text())
-OUTPUT = PAPER_DIR / "Explainable_Diabetes_Risk_Screening_Mehrdad_Babak_Rad.docx"
+OUTPUT = GENERATED_DIR / "Explainable_Diabetes_Risk_Screening_generated.docx"
 
 NAVY = "16324F"
 TEAL = "1F8A8A"
@@ -624,6 +625,6 @@ doc.core_properties.author = "Mehrdad Babak Rad"
 doc.core_properties.keywords = "digital health, diabetes, logistic regression, KNN, BRFSS, machine learning"
 doc.core_properties.comments = "Generated from verified project results; student should review and personalize before submission."
 
-PAPER_DIR.mkdir(parents=True, exist_ok=True)
+GENERATED_DIR.mkdir(parents=True, exist_ok=True)
 doc.save(OUTPUT)
 print(OUTPUT)
