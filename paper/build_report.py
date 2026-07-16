@@ -413,36 +413,20 @@ add_paragraph(doc, "The main limitations originate from meaning rather than miss
 add_heading(doc, "5. Implementation", 1)
 add_heading(doc, "5.1 Reproducible software pipeline", 2)
 add_paragraph(doc, "The implementation was run locally in Python 3.12 with pandas, NumPy, scikit-learn, matplotlib, joblib, pytest and Streamlit.{{12}} Codex assisted with code structure, debugging and documentation; I directed the research question, dataset choice, model comparison, threshold rationale and medical scope, then ran and verified the complete workflow on my computer. Package versions and exact commands are retained in the repository.")
-add_code_listing(doc, """
-def make_pipeline(model):
-    preprocessing = ColumnTransformer([
-        ("numeric", Pipeline([
-            ("imputer", SimpleImputer(strategy="median")),
-            ("scaler", StandardScaler())
-        ]), FEATURES)
-    ])
-    return Pipeline([("preprocessing", preprocessing), ("model", model)])
-
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=TEST_SIZE, stratify=y, random_state=RANDOM_SEED
+add_figure(
+    doc,
+    FIGURES / "code_pipeline_vscode_final.png",
+    "Listing 1. Pipeline construction displayed in Visual Studio Code on the author's computer.",
+    6.7,
 )
-""", "Listing 1. Leakage-resistant preprocessing pipeline and stratified split from src/train_models.py.")
 add_heading(doc, "5.2 Leakage control and threshold selection", 2)
 add_paragraph(doc, "Preprocessing was fitted only within training folds. Five-fold out-of-fold logistic probabilities selected the 0.15 threshold from training data, while a separate training subset was used for KNN grid search. The untouched test set did not participate in either decision.")
-add_code_listing(doc, """
-oof_probability = cross_val_predict(
-    logistic, X_train, y_train, cv=cv, method="predict_proba", n_jobs=1
-)[:, 1]
-screening_threshold, threshold_table = choose_threshold(
-    y_train.to_numpy(), oof_probability, SCREENING_RECALL_TARGET
+add_figure(
+    doc,
+    FIGURES / "code_training_tuning_vscode_final.png",
+    "Listing 2. Selected threshold and KNN tuning excerpt displayed in Visual Studio Code.",
+    6.7,
 )
-grid = GridSearchCV(
-    knn,
-    {"model__n_neighbors": KNN_NEIGHBORS,
-     "model__weights": KNN_WEIGHTS},
-    scoring="recall", cv=StratifiedKFold(3, shuffle=True, random_state=42)
-)
-""", "Listing 2. Training-only threshold selection and KNN tuning from src/train_models.py.")
 add_paragraph(doc, "Five-fold logistic cross-validation produced mean ROC-AUC 0.822. The 0.862 mean accuracy but 0.145 recall at the default rule exposed the class-imbalance problem and motivated threshold analysis. The 0.75 recall target is an educational design objective, not a clinically validated operating requirement.")
 
 # PAGE 8 — results
@@ -458,17 +442,12 @@ add_table(doc,
     ], widths=[1.55, .64, .64, .64, .64, .64, .64, .64], font_size=7.7)
 add_table_caption(doc, "Table 4. Performance on the untouched 12,000-record test set.")
 add_paragraph(doc, "Lowering the logistic threshold from 0.50 to 0.15 increased true positives from 253 to 1,243 and reduced false negatives from 1,419 to 429. False positives increased from 192 to 2,633, so the rule is defensible only for an educational screening prompt followed by proper testing.")
-add_code_listing(doc, """
-probability = float(model.predict_proba(row)[0, 1])
-threshold = float(metadata["decision_threshold"])
-elevated = probability >= threshold
-
-transformed = model.named_steps["preprocessing"].transform(row)[0]
-coefficients = model.named_steps["model"].coef_[0]
-contributions = pd.Series(
-    transformed * coefficients, index=metadata["feature_order"]
-).sort_values(key=np.abs, ascending=False).head(5)
-""", "Listing 3. Saved-pipeline prediction and record-level explanation from app.py.")
+add_figure(
+    doc,
+    FIGURES / "code_app_prediction_vscode_final.png",
+    "Listing 3. Saved-model prediction and explanation logic displayed in Visual Studio Code.",
+    5.75,
+)
 add_paragraph(doc, "The Streamlit interface uses this saved pipeline to display a model score, threshold result and five largest log-odds contributions. A fictional local demonstration produced a 25.0% score against the 15% educational threshold. Six automated tests verified feature order, repeatable prediction, missing-value handling and required outputs.")
 add_callout(doc, "Implemented output", "A working local model and Streamlit interface, with saved artefacts and genuine test results. No database, clinical integration, mobile app, continuous monitoring or regulatory validation is claimed.")
 
@@ -594,6 +573,15 @@ page_break(doc)
 add_heading(doc, "Appendix C. Reproducibility and submission evidence", 1)
 add_paragraph(doc, "Repository: https://github.com/Meelanrad/explainable-diabetes-risk-screening", first_indent=False)
 add_figure(doc, FIGURES / "streamlit_interface.png", "Figure C1. Working Streamlit interface loaded from the saved model artefact.", 7.0)
+
+page_break(doc)
+add_heading(doc, "Appendix C. Reproducibility and submission evidence (continued)", 1)
+add_figure(
+    doc,
+    FIGURES / "local_reproducibility_check.png",
+    "Figure C2. Local model retraining and automated verification on the author's computer.",
+    6.8,
+)
 
 page_break(doc)
 add_heading(doc, "Appendix C. Reproducibility and submission evidence (continued)", 1)
